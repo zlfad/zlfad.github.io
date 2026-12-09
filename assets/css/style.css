@@ -216,6 +216,25 @@ button {
   margin-bottom: 64px;
 }
 
+.video-profile-frame {
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: #000;
+  box-shadow: var(--shadow-md);
+}
+
+.video-profile-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -700,17 +719,42 @@ button {
 
 .hero-photo-wrap {
   position: relative;
-  margin-right: 10%;
+  flex: 0 1 auto;
+  width: clamp(340px, 42vw, 560px);
+  aspect-ratio: 3 / 4;
+  margin-right: 7%;
+  align-self: flex-end;
   z-index: 2;
   animation: fadeInRight 1s ease 0.3s both;
-  border-radius: 50%;
-  padding: 8px;
-  background: var(--c-bg-card);
-  box-shadow: 0 0 60px var(--c-accent-glow);
-  border: 1px solid var(--c-photo-border);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.hero-photo-disc {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--c-accent);
+  opacity: 0.72;
+  box-shadow: 0 0 70px var(--c-accent-glow);
+  transform: translateX(-50%) translate(var(--disc-shift-x, 0px), var(--disc-shift-y, 0px));
+  transition: transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  animation: hero-disc-pulse 5s ease-in-out infinite;
+}
+
+@keyframes hero-disc-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 54px var(--c-accent-glow);
+  }
+
+  50% {
+    box-shadow: 0 0 82px var(--c-accent-glow);
+  }
 }
 
 .photo-rings {
@@ -773,11 +817,27 @@ button {
 .hero-photo {
   position: relative;
   z-index: 2;
-  width: clamp(300px, 32vw, 460px);
-  height: clamp(300px, 32vw, 460px);
-  object-fit: cover;
-  filter: grayscale(10%);
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 34px var(--c-accent-glow));
+  transform: perspective(1000px) rotateX(var(--photo-tilt-x, 0deg)) rotateY(var(--photo-tilt-y, 0deg));
+  transform-origin: center;
+  transition: transform 300ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 300ms ease;
+}
+
+.hero-photo-wrap.is-pointed .hero-photo {
+  filter: drop-shadow(0 22px 42px var(--c-accent-glow));
+}
+
+.hero-photo-wrap:hover .hero-photo {
+  filter: drop-shadow(0 22px 42px var(--c-accent-glow));
+}
+
+.hero-photo-wrap.is-pointed .hero-photo-disc,
+.hero-photo-wrap:hover .hero-photo-disc {
+  opacity: 0.88;
 }
 
 .hero-photo-badge {
@@ -1020,10 +1080,12 @@ button {
 }
 
 .avail-icon {
-  font-size: 1.4rem;
-  line-height: 1;
+  width: 24px;
+  height: 24px;
+  color: var(--c-accent);
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
+  filter: drop-shadow(0 0 7px var(--c-accent-glow));
 }
 
 .avail-label {
@@ -2256,16 +2318,12 @@ button {
     right: auto;
     bottom: auto;
     margin: 0 auto 24px;
-    width: 200px;
-    height: 200px;
+    align-self: center;
+    width: min(64vw, 300px);
+    height: auto;
     order: 1;
     animation: none;
     opacity: 1;
-    border-radius: 50%;
-    padding: 6px;
-    background: var(--c-bg-card);
-    box-shadow: 0 0 40px var(--c-accent-glow);
-    border: 1px solid rgba(0, 255, 153, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2274,9 +2332,6 @@ button {
   .hero-photo {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    mask-image: none;
-    -webkit-mask-image: none;
   }
 
   .hero-photo-badge {
@@ -2400,8 +2455,8 @@ button {
 
   .hero-photo-wrap {
     margin: 0 auto 16px;
-    width: 220px;
-    height: 220px;
+    width: min(62vw, 260px);
+    height: auto;
   }
 
   /* About */

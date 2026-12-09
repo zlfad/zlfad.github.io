@@ -328,6 +328,34 @@
     });
   }
 
+  const heroPhotoWrap = document.querySelector('.hero-photo-wrap');
+  const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+  if (heroPhotoWrap && hasFinePointer) {
+    heroPhotoWrap.addEventListener('pointerenter', () => {
+      heroPhotoWrap.classList.add('is-pointed');
+    });
+
+    heroPhotoWrap.addEventListener('pointermove', (event) => {
+      const bounds = heroPhotoWrap.getBoundingClientRect();
+      const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+      const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+
+      heroPhotoWrap.style.setProperty('--photo-tilt-x', `${y * -4}deg`);
+      heroPhotoWrap.style.setProperty('--photo-tilt-y', `${x * 4}deg`);
+      heroPhotoWrap.style.setProperty('--disc-shift-x', `${x * 5}px`);
+      heroPhotoWrap.style.setProperty('--disc-shift-y', `${y * 5}px`);
+    });
+
+    heroPhotoWrap.addEventListener('pointerleave', () => {
+      heroPhotoWrap.classList.remove('is-pointed');
+      heroPhotoWrap.style.setProperty('--photo-tilt-x', '0deg');
+      heroPhotoWrap.style.setProperty('--photo-tilt-y', '0deg');
+      heroPhotoWrap.style.setProperty('--disc-shift-x', '0px');
+      heroPhotoWrap.style.setProperty('--disc-shift-y', '0px');
+    });
+  }
+
   /* ----------------------------------------
      10. 3D TILT EFFECT
   ---------------------------------------- */
