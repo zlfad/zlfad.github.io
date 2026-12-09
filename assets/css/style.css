@@ -324,6 +324,19 @@ button {
   border-color: var(--c-border-2);
 }
 
+.navbar.scrolled .nav-inner {
+  padding-inline: 16px;
+}
+
+.navbar.scrolled .nav-links {
+  gap: 0;
+}
+
+.navbar.scrolled .nav-link {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
 .navbar.menu-open {
   top: 0 !important;
   left: 0 !important;
