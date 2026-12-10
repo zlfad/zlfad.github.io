@@ -153,7 +153,100 @@
   }
 
   /* ----------------------------------------
-     6. PREMIUM SMOOTH SCROLL
+     6. BACKGROUND MUSIC
+  ---------------------------------------- */
+  const musicToggle = document.getElementById('music-toggle');
+  const backgroundMusic = document.getElementById('background-music');
+  const musicPopup = document.getElementById('music-popup');
+  const musicPopupMessage = document.getElementById('music-popup-message');
+  const musicPopupClose = document.getElementById('music-popup-close');
+  const musicPopupPlay = document.getElementById('music-popup-play');
+
+  if (musicToggle && backgroundMusic) {
+    let musicEnabled = false;
+    let popupDismissTimeout;
+
+    function clearPopupDismiss() {
+      window.clearTimeout(popupDismissTimeout);
+    }
+
+    function schedulePopupDismiss() {
+      if (!musicPopup || musicPopup.hidden) return;
+
+      clearPopupDismiss();
+      popupDismissTimeout = window.setTimeout(() => {
+        if (musicPopup.matches(':hover') || musicPopup.contains(document.activeElement)) {
+          schedulePopupDismiss();
+        } else {
+          musicPopup.hidden = true;
+        }
+      }, 5000);
+    }
+
+    function updateMusicToggle() {
+      const label = musicEnabled ? 'Mute background music' : 'Turn on background music';
+      musicToggle.setAttribute('aria-label', label);
+      musicToggle.setAttribute('title', label);
+      musicToggle.setAttribute('aria-pressed', musicEnabled ? 'true' : 'false');
+    }
+
+    async function playBackgroundMusic() {
+      backgroundMusic.volume = 0.35;
+      backgroundMusic.muted = false;
+
+      try {
+        await backgroundMusic.play();
+        musicEnabled = true;
+        updateMusicToggle();
+        if (musicPopup) {
+          const focusWasInPopup = musicPopup.contains(document.activeElement);
+          clearPopupDismiss();
+          musicPopup.hidden = true;
+          if (focusWasInPopup) musicToggle.focus();
+        }
+      } catch (error) {
+        backgroundMusic.muted = true;
+        console.error('Unable to play background music:', error);
+        if (musicPopupMessage) {
+          musicPopupMessage.textContent = 'Music could not be played. Please try again or check your browser settings.';
+        }
+      }
+    }
+
+    musicToggle.addEventListener('click', () => {
+      if (musicEnabled) {
+        backgroundMusic.muted = true;
+        musicEnabled = false;
+        updateMusicToggle();
+      } else {
+        playBackgroundMusic();
+      }
+    });
+
+    if (musicPopupClose && musicPopup) {
+      musicPopupClose.addEventListener('click', () => {
+        clearPopupDismiss();
+        musicPopup.hidden = true;
+      });
+    }
+
+    if (musicPopupPlay) {
+      musicPopupPlay.addEventListener('click', playBackgroundMusic);
+    }
+
+    if (musicPopup) {
+      musicPopup.addEventListener('mouseenter', clearPopupDismiss);
+      musicPopup.addEventListener('mouseleave', schedulePopupDismiss);
+      musicPopup.addEventListener('focusin', clearPopupDismiss);
+      musicPopup.addEventListener('focusout', (event) => {
+        if (!musicPopup.contains(event.relatedTarget)) schedulePopupDismiss();
+      });
+      schedulePopupDismiss();
+    }
+  }
+
+  /* ----------------------------------------
+     7. PREMIUM SMOOTH SCROLL
   ---------------------------------------- */
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', function(e) {
